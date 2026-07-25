@@ -7,6 +7,8 @@
 *.dll
 *.so
 *.dylib
+pokedexcli_go
+repl.log
 
 # Test binary, built with `go test -c`
 *.test
