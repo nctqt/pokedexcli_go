@@ -1,38 +1,17 @@
 package main
 
 import (
-	"bufio"
-	"fmt"
-	"os"
+	"time"
+
+	"github.com/nctqt/pokedexcli_go/internal/pokecache"
 )
 
 func main() {
-	scanner := bufio.NewScanner(os.Stdin)
-	commands := getCommands()
-	confPtr := new(config)
-	confPtr.next = "https://pokeapi.co/api/v2/location-area/"
+	cfg := &config{
+		next:       "https://pokeapi.co/api/v2/location-area/",
+		cache:      pokecache.NewCache(5 * time.Minute),
+		collection: make(map[string]pokemonInfo),
+	}
 
-	for {
-		fmt.Print("Pokedex >")
-		if !scanner.Scan() {
-			break
-		}
-		input := scanner.Text()
-		clean := cleanInput(input)
-		if len(clean) == 0 {
-			continue
-		}
-		command, ok := commands[clean[0]]
-		if ok {
-			e := command.callback(confPtr)
-			if e != nil {
-				fmt.Println(e)
-			}
-		} else {
-			fmt.Println("Unknown command")
-		}
-	}
-	if e := scanner.Err(); e != nil {
-		fmt.Println("Error reading input:", e)
-	}
+	startREPL(cfg)
 }
